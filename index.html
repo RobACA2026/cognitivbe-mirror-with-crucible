@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cognitive Mirror</title>
+  <link rel="stylesheet" href="styles.css?v=2" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="status-dot" aria-hidden="true"></span>
+      <span>Cognitive Mirror</span>
+      <span class="badge">v1 Split</span>
+    </div>
+
+    <div class="controls">
+      <label class="sr-only" for="realm-select">Realm</label>
+      <select id="realm-select"></select>
+
+      <label class="sr-only" for="engine-select">Engine</label>
+      <select id="engine-select">
+        <option value="matrix" selected>Engine: Matrix</option>
+        <option value="byok">Engine: BYOK</option>
+      </select>
+
+      <button id="audio-toggle-btn" class="btn btn-ghost" type="button">Audio: Off</button>
+      <button id="crucible-toggle-btn" class="btn btn-accent" type="button">
+        Crucible (<span id="crucible-count">0</span>)
+      </button>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <section class="canvas-pane" aria-label="Cognitive Realm Canvas">
+      <div class="realm-header">
+        <div>
+          <h1 id="realm-title">The Lab</h1>
+          <p id="realm-subtitle" class="muted"></p>
+        </div>
+        <div id="matrix-toolbar" class="matrix-toolbar">
+          <span id="matrix-sample-label" class="muted">Sample 1 of 5</span>
+          <button id="cycle-matrix-btn" class="btn btn-small" type="button">Cycle Matrix Sample</button>
+        </div>
+      </div>
+
+      <div id="stream-log" class="stream-log" aria-live="polite">
+        <div class="empty-state">
+          <h2>This cognitive realm is clear.</h2>
+          <p>Offload thoughts below, test Matrix responses, or promote a star into the Crucible.</p>
+        </div>
+      </div>
+
+      <form id="stream-form" class="stream-input">
+        <div class="stream-meta">
+          <span>STREAM INPUT</span>
+          <span class="pill">Mode: Deterministic / Local</span>
+        </div>
+        <textarea
+          id="stream-textarea"
+          rows="3"
+          placeholder="Drop any raw thoughts or query the room... (Enter to send, Shift+Enter for newline)"
+          autocomplete="off"
+          spellcheck="false"
+        ></textarea>
+        <div class="stream-actions">
+          <span id="engine-status" class="muted">Active Engine: Matrix (Deterministic)</span>
+          <div class="action-row">
+            <button id="clear-stream-btn" class="btn btn-ghost" type="button">Clear</button>
+            <button id="send-room-btn" class="btn btn-primary" type="submit">Send to Room</button>
+            <button id="convert-star-btn" class="btn btn-danger" type="button">Convert to Star Node</button>
+          </div>
+        </div>
+      </form>
+    </section>
+
+    <aside class="inspector-pane" aria-label="Room Guide and Star Details">
+      <div class="card">
+        <div class="card-header">ACTIVE ROOM GUIDE AND CONSTRAINTS</div>
+        <div id="room-guide-title" class="guide-title"></div>
+        <ul id="room-constraints-list" class="constraints-list"></ul>
+      </div>
+
+      <div class="card">
+        <div class="card-header-row">
+          <span class="card-header">STAR DETAILS</span>
+          <button id="new-star-btn" class="link-btn" type="button">+ New Star</button>
+        </div>
+
+        <label class="field-label" for="star-title-input">Title</label>
+        <input
+          id="star-title-input"
+          class="field-input"
+          type="text"
+          placeholder="e.g. Core Vision"
+          autocomplete="off"
+        />
+
+        <label class="field-label" for="star-intent-input">Thought and Intent</label>
+        <textarea
+          id="star-intent-input"
+          class="field-textarea"
+          rows="5"
+          placeholder="Type your thought details here..."
+          autocomplete="off"
+          spellcheck="false"
+          data-gramm="false"
+        ></textarea>
+
+        <div class="inspector-actions">
+          <button id="save-star-btn" class="btn btn-primary full-width" type="button">
+            Add / Update Star
+          </button>
+          <button id="promote-crucible-btn" class="btn btn-crucible full-width" type="button">
+            Promote Star to Crucible
+          </button>
+        </div>
+
+        <div class="star-list-wrap">
+          <div class="card-header">SAVED STARS</div>
+          <ul id="star-list" class="star-list"></ul>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <div id="crucible-drawer" class="drawer hidden" aria-hidden="true">
+    <div class="drawer-panel">
+      <div class="drawer-header">
+        <h2>The Crucible</h2>
+        <button id="close-crucible-btn" class="btn btn-ghost" type="button">Close</button>
+      </div>
+      <p class="muted">
+        Promoted stars enter adversarial review with their source realm, policy constraints, and SHA-256 commitment.
+      </p>
+      <ul id="crucible-list" class="crucible-list"></ul>
+    </div>
+  </div>
+
+  <script src="rooms.js?v=2"></script>
+  <script src="app.js?v=2"></script>
+</body>
+</html>

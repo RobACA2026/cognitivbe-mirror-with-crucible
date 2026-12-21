@@ -1,0 +1,1 @@
+Once those four files sit in the same folder, you can run a tiny local check with python -m http.server 8000 from that directory and open http://localhost:8000 so Web Crypto and script loading both work without browser quirks.
