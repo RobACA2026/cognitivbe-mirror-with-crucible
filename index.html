@@ -4,14 +4,14 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Cognitive Mirror</title>
-  <link rel="stylesheet" href="styles.css?v=3" />
+  <link rel="stylesheet" href="styles.css?v=6" />
 </head>
 <body>
   <header class="topbar">
     <div class="brand">
       <span class="status-dot" aria-hidden="true"></span>
       <span>Cognitive Mirror</span>
-      <span class="badge">v1 Split</span>
+      <span class="badge">v2 Local</span>
     </div>
 
     <div class="controls">
@@ -21,9 +21,11 @@
       <label class="sr-only" for="engine-select">Engine</label>
       <select id="engine-select">
         <option value="matrix" selected>Engine: Matrix</option>
-        <option value="byok">Engine: BYOK</option>
+        <option value="byok">Engine: BYOK (Connect Your Own AI)</option>
       </select>
 
+      <button id="byok-setup-btn" class="btn btn-ghost" type="button">BYOK Setup</button>
+      <span id="byok-status-pill" class="pill">Mode: Local Rule Matrix</span>
       <button id="audio-toggle-btn" class="btn btn-ghost" type="button">Audio: Off</button>
       <button id="crucible-toggle-btn" class="btn btn-accent" type="button">
         Crucible (<span id="crucible-count">0</span>)
@@ -62,9 +64,12 @@
       <section id="star-field-panel" class="star-field-panel" aria-label="Star Field">
         <div class="panel-bar">
           <span class="card-header">STAR FIELD</span>
-          <span id="star-field-count" class="muted">0 stars</span>
+          <span id="star-field-count" class="muted">0 in room / 0 total</span>
         </div>
-        <div id="star-canvas" class="star-canvas"></div>
+        <div class="star-field-stage">
+          <svg id="star-links-svg" class="star-links-svg" aria-hidden="true"></svg>
+          <div id="star-canvas" class="star-canvas"></div>
+        </div>
       </section>
 
       <section id="stream-panel" class="stream-panel" aria-label="Stream Transcript">
@@ -88,7 +93,7 @@
             spellcheck="false"
           ></textarea>
           <div class="stream-actions">
-            <span id="engine-status" class="muted">Active Engine: Matrix (Deterministic)</span>
+            <span id="engine-status" class="muted">Active Engine: Matrix (The Lab #1)</span>
             <div class="action-row">
               <button id="clear-stream-btn" class="btn btn-ghost" type="button">Clear</button>
               <button id="send-room-btn" class="btn btn-primary" type="submit">Send to Room</button>
@@ -125,16 +130,27 @@
         <textarea
           id="star-intent-input"
           class="field-textarea"
-          rows="5"
+          rows="4"
           placeholder="Type your thought details here..."
           autocomplete="off"
           spellcheck="false"
           data-gramm="false"
         ></textarea>
 
+        <label class="field-label" for="star-move-select">Move to Room</label>
+        <select id="star-move-select" class="field-input"></select>
+        <div id="star-history-label" class="muted small-mt">Lineage: -</div>
+
+        <label class="field-label" for="star-link-select">Link to Star</label>
+        <div class="inline-row">
+          <select id="star-link-select" class="field-input"></select>
+          <button id="link-star-btn" class="btn btn-small" type="button">Link</button>
+        </div>
+        <div id="star-links-list" class="chips-wrap"></div>
+
         <div class="inspector-actions">
           <button id="save-star-btn" class="btn btn-primary full-width" type="button">
-            Add / Update Star
+            Save Star
           </button>
           <button id="promote-crucible-btn" class="btn btn-crucible full-width" type="button">
             Promote Star to Crucible
@@ -149,20 +165,90 @@
     </aside>
   </main>
 
-  <div id="crucible-drawer" class="drawer hidden" aria-hidden="true">
+  <div id="byok-drawer" class="drawer hidden" aria-hidden="true">
     <div class="drawer-panel">
       <div class="drawer-header">
-        <h2>The Crucible</h2>
-        <button id="close-crucible-btn" class="btn btn-ghost" type="button">Close</button>
+        <h2>Connect Your Own AI (BYOK)</h2>
+        <button id="close-byok-btn" class="btn btn-ghost" type="button">Close</button>
       </div>
       <p class="muted">
-        Promoted stars enter adversarial review with their source realm, policy constraints, and SHA-256 commitment.
+        Connect your own AI provider using your personal API key. Your key stays strictly in your
+        browser session and is never stored on any external server. Without a key, the Mirror runs in
+        local sample mode.
       </p>
-      <ul id="crucible-list" class="crucible-list"></ul>
+
+      <label class="field-label" for="byok-provider-select">Provider</label>
+      <select id="byok-provider-select" class="field-input">
+        <option value="openai">OpenAI</option>
+        <option value="anthropic">Anthropic</option>
+        <option value="gemini">Google Gemini</option>
+        <option value="local">Local / Custom Endpoint</option>
+      </select>
+
+      <label class="field-label" for="byok-endpoint-input">Endpoint (optional for custom/local)</label>
+      <input
+        id="byok-endpoint-input"
+        class="field-input"
+        type="text"
+        placeholder="e.g. http://127.0.0.1:11434/v1/chat/completions"
+        autocomplete="off"
+      />
+
+      <label class="field-label" for="byok-api-key">API Key</label>
+      <input
+        id="byok-api-key"
+        class="field-input"
+        type="password"
+        placeholder="Paste your API key (e.g., sk-...)"
+        autocomplete="off"
+      />
+
+      <div class="inspector-actions">
+        <button id="save-byok-btn" class="btn btn-primary full-width" type="button">
+          Connect Key (Session Only)
+        </button>
+        <button id="clear-byok-btn" class="btn btn-ghost full-width" type="button">
+          Disconnect / Clear Key
+        </button>
+      </div>
     </div>
   </div>
 
-  <script src="rooms.js?v=3"></script>
-  <script src="app.js?v=3"></script>
+  <div id="crucible-drawer" class="drawer hidden" aria-hidden="true">
+    <div class="drawer-panel drawer-panel-wide">
+      <div class="drawer-header">
+        <h2>The Crucible: Adversarial Challenge</h2>
+        <button id="close-crucible-btn" class="btn btn-ghost" type="button">Close</button>
+      </div>
+      <p class="muted">
+        Answer each adversary with at least 20 characters before sealing the deliberation receipt, or
+        route unresolved contradictions back to Socrates' Debating Room.
+      </p>
+
+      <div class="crucible-target-bar">
+        <label class="field-label" for="crucible-star-select">Active Star Under Review</label>
+        <select id="crucible-star-select" class="field-input"></select>
+      </div>
+
+      <div id="adversary-cards" class="adversary-cards"></div>
+
+      <div class="crucible-actions">
+        <button id="route-socrates-btn" class="btn btn-ghost" type="button">
+          Route Back to Socrates' Debating Room
+        </button>
+        <button id="seal-receipt-btn" class="btn btn-accent" type="button" disabled>
+          Seal &amp; Issue Receipt
+        </button>
+      </div>
+
+      <div class="star-list-wrap">
+        <div class="card-header">ISSUED DELIBERATION RECEIPTS</div>
+        <ul id="crucible-list" class="crucible-list"></ul>
+      </div>
+    </div>
+  </div>
+
+  <script src="rooms.js?v=6"></script>
+  <script src="app.js?v=6"></script>
 </body>
-</html>
+</html> 
